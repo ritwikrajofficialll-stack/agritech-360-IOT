@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriTech 360 | Smart Farming</title>
+  <style>
+    :root { color-scheme: dark; --panel:#121d30; --line:#263650; --text:#edf4ff; --muted:#9aabc2; --green:#35d39a; --red:#ff7373; }
+    * { box-sizing:border-box }
+    body { margin:0; font-family:Inter,system-ui,Arial,sans-serif; background:radial-gradient(circle at 15% 0%,#173454 0,#0b1220 42%); color:var(--text); min-height:100vh; }
+    .wrap { width:min(1120px,94%); margin:0 auto; padding:28px 0 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#35d39a,#1e8b78);display:grid;place-items:center;font-size:24px; }
+    h1 { font-size:clamp(21px,4vw,30px); margin:0; letter-spacing:-.5px; }
+    .sub { color:var(--muted);font-size:13px;margin-top:4px }
+    button { border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--green);color:#062018; }
+    button.secondary { background:#263650;color:var(--text); }
+    button.danger { background:#5b2935;color:#ffe7e7; }
+    button:disabled { opacity:.5;cursor:not-allowed }
+    .panel { background:rgba(18,29,48,.92); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 16px 40px #0003; }
+    .login { max-width:440px;margin:7vh auto; }
+    .login h2 { margin:24px 0 8px }
+    label { display:block;color:var(--muted);font-size:13px;margin:14px 0 6px }
+    input { width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0c1728;color:var(--text);font-size:15px; }
+    .error { color:#ff9999;font-size:13px;min-height:18px;margin-top:10px;white-space:pre-wrap }
+    .success { color:var(--green);font-size:13px;min-height:18px;margin-top:8px;white-space:pre-wrap }
+    .topline { display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 14px }
+    .status { display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px }
+    .dot { width:9px;height:9px;border-radius:50%;background:#78869a;display:inline-block }
+    .dot.live { background:var(--green);box-shadow:0 0 12px #35d39a88 }
+    .grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px; }
+    .metric { min-height:142px; }
+    .metric-top { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px }
+    .metric-icon { font-size:20px }
+    .value { font-size:32px;font-weight:750;letter-spacing:-1px;margin:18px 0 4px }
+    .unit { font-size:14px;color:var(--muted);font-weight:500 }
+    .hint { color:var(--muted);font-size:12px }
+    .section-title { margin:26px 0 12px;font-size:18px }
+    .pump-row { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line) }
+    .pump-row:last-child { border-bottom:0 }
+    .pump-name { font-weight:700 }
+    .pump-state { color:var(--muted);font-size:12px;margin-top:4px }
+    .actions { display:flex;gap:8px;flex-wrap:wrap }
+    .alertline { display:flex;align-items:center;gap:10px;padding:13px;border-radius:12px;background:#0c1728;border:1px solid var(--line); }
+    .alertline.active { border-color:#a44b4b;background:#321c28 }
+    .foot { color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.6 }
+    .hidden { display:none !important }
+    .linkbtn { background:transparent;color:#8fc4ff;padding:8px 0;text-decoration:underline; }
+    @media(max-width:760px) { .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media(max-width:460px) { .grid{grid-template-columns:1fr}.wrap{width:92%;padding-top:18px}.metric{min-height:120px}.value{font-size:29px}.pump-row{align-items:flex-start;flex-direction:column} }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <section id="loginView" class="panel login">
+    <div class="brand"><div class="logo">🌱</div><div><h1>AgriTech 360</h1><div class="sub">Integrated Smart Farming System</div></div></div>
+    <h2 id="authTitle">Team Login</h2>
+    <div class="sub" id="authSubtitle">Sign in with your own email and password.</div>
+
+    <form id="authForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters" />
+      <button id="authBtn" type="submit" style="width:100%;margin-top:18px">Sign in</button>
+    </form>
+    <button id="switchAuth" class="linkbtn" type="button">New here? Create an account</button>
+    <button id="resetPassword" class="linkbtn" type="button">Forgot password?</button>
+    <div id="loginError" class="error" role="alert"></div>
+    <div id="loginSuccess" class="success" role="status"></div>
+    <div class="hint">Anyone can create an account. Use a unique password and do not reuse your email password.</div>
+  </section>
+
+  <section id="dashboardView" class="hidden">
+    <header>
+      <div class="brand"><div class="logo">🌱</div><div><h1>AgriTech 360</h1><div class="sub">Integrated Smart Farming Dashboard</div></div></div>
+      <button id="logoutBtn" class="secondary">Sign out</button>
+    </header>
+    <div class="topline">
+      <div><strong>Farm Overview</strong><div class="sub" id="signedInAs">Signed in</div></div>
+      <div class="status"><span id="onlineDot" class="dot"></span><span id="onlineText">Waiting for ESP32…</span></div>
+    </div>
+    <div class="grid">
+      <article class="panel metric"><div class="metric-top"><span>Soil Moisture</span><span class="metric-icon">🌿</span></div><div class="value" id="soil">-- <span class="unit">raw</span></div><div class="hint" id="soilHint">Waiting for sensor data</div></article>
+      <article class="panel metric"><div class="metric-top"><span>Water TDS</span><span class="metric-icon">💧</span></div><div class="value" id="tds">-- <span class="unit">ppm</span></div><div class="hint">Calibrate sensor for accurate ppm</div></article>
+      <article class="panel metric"><div class="metric-top"><span>Air Quality</span><span class="metric-icon">🌫️</span></div><div class="value" id="air">-- <span class="unit">raw</span></div><div class="hint">MQ-135 raw analog reading</div></article>
+      <article class="panel metric"><div class="metric-top"><span>Temperature</span><span class="metric-icon">🌡️</span></div><div class="value" id="temp">-- <span class="unit">°C</span></div><div class="hint">DHT11 sensor</div></article>
+      <article class="panel metric"><div class="metric-top"><span>Humidity</span><span class="metric-icon">💦</span></div><div class="value" id="humidity">-- <span class="unit">%</span></div><div class="hint">DHT11 sensor</div></article>
+      <article class="panel metric"><div class="metric-top"><span>Last Update</span><span class="metric-icon">🕒</span></div><div class="value" style="font-size:20px" id="updated">--</div><div class="hint">Time reported by ESP32</div></article>
+    </div>
+
+    <h2 class="section-title">Pump Controls</h2>
+    <div class="panel">
+      <div class="sub" style="margin-bottom:8px">Pump controls are disabled for new accounts until owner-only permissions are configured. This prevents any newly registered user from operating physical pumps.</div>
+      <div class="pump-row">
+        <div><div class="pump-name">Pump 1</div><div class="pump-state" id="pump1State">Mode: -- · State: --</div></div>
+        <div class="actions"><button class="secondary" disabled>AUTO</button><button disabled>ON</button><button class="danger" disabled>OFF</button></div>
+      </div>
+      <div class="pump-row">
+        <div><div class="pump-name">Pump 2</div><div class="pump-state" id="pump2State">Mode: -- · State: --</div></div>
+        <div class="actions"><button class="secondary" disabled>AUTO</button><button disabled>ON</button><button class="danger" disabled>OFF</button></div>
+      </div>
+      <div id="pumpMessage" class="hint" style="margin-top:12px">Read-only team dashboard for now.</div>
+    </div>
+
+    <h2 class="section-title">System Alerts</h2>
+    <div id="alertBox" class="alertline"><span class="dot"></span><span id="alertText">No alert data received yet.</span></div>
+    <div class="foot">AgriTech 360 · Shared live dashboard · Only sign in on devices you trust.</div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  // Firebase Web App config from Project settings > General > Your apps.
+  // Firebase web config is not a password. Never put service-account private keys here.
+ // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC0JP9i6_pNHVdFZ8RnWh0_dAN9xH-LBik",
+  authDomain: "agri-tech-360-iot-system.firebaseapp.com",
+  databaseURL: "https://agri-tech-360-iot-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "agri-tech-360-iot-system",
+  storageBucket: "agri-tech-360-iot-system.firebasestorage.app",
+  messagingSenderId: "980983826381",
+  appId: "1:980983826381:web:864fab90f88c638858a684",
+  measurementId: "G-P4LJ06VCVS"
+};
+  const $ = id => document.getElementById(id);
+  let isSignUp = false;
+  let rootRef = null;
+  let rootListener = null;
+
+  function showAuthMessage(error = "", success = "") {
+    $("loginError").textContent = error;
+    $("loginSuccess").textContent = success;
+  }
+  function updateAuthMode() {
+    $("authTitle").textContent = isSignUp ? "Create Team Account" : "Team Login";
+    $("authSubtitle").textContent = isSignUp
+      ? "Create your own account to view the shared farm dashboard."
+      : "Sign in with your own email and password.";
+    $("authBtn").textContent = isSignUp ? "Create Account" : "Sign in";
+    $("switchAuth").textContent = isSignUp
+      ? "Already registered? Sign in"
+      : "New here? Create an account";
+    $("password").autocomplete = isSignUp ? "new-password" : "current-password";
+    showAuthMessage();
+  }
+  function showValue(id, value, unit = "") {
+    const safe = value === undefined || value === null || value === "" ? "--" : value;
+    $(id).textContent = safe;
+    const span = document.createElement("span");
+    span.className = "unit";
+    span.textContent = " " + unit;
+    $(id).appendChild(span);
+  }
+  function render(data) {
+    const sensors = data?.sensors || {};
+    showValue("soil", sensors.soil_moisture, "raw");
+    showValue("tds", sensors.tds, "ppm");
+    showValue("air", sensors.air_quality, "raw");
+    showValue("temp", sensors.temperature, "°C");
+    showValue("humidity", sensors.humidity, "%");
+    $("updated").textContent = sensors.updated_at ? new Date(sensors.updated_at).toLocaleString() : "--";
+
+    const online = data?.system?.online === true;
+    $("onlineDot").classList.toggle("live", online);
+    $("onlineText").textContent = online ? "ESP32 Online" : "ESP32 Offline / Not reporting";
+    $("soilHint").textContent = sensors.soil_moisture == null
+      ? "Waiting for sensor data" : "Raw ADC value; calibrate before setting thresholds";
+
+    const pumps = data?.pumps || {};
+    ["pump1", "pump2"].forEach(key => {
+      const p = pumps[key] || {};
+      $(key + "State").textContent =
+        `Mode: ${p.mode ?? "--"} · State: ${p.on === true ? "ON" : p.on === false ? "OFF" : "--"}`;
+    });
+
+    const alerts = data?.alerts || {};
+    const active = alerts.buzzer === true;
+    $("alertBox").classList.toggle("active", active);
+    $("alertText").textContent = alerts.message || (active ? "Buzzer alert active" : "No active alert");
+  }
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    $("switchAuth").addEventListener("click", () => {
+      isSignUp = !isSignUp;
+      updateAuthMode();
+    });
+
+    $("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      showAuthMessage();
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      $("authBtn").disabled = true;
+      try {
+        if (isSignUp) {
+          await auth.createUserWithEmailAndPassword(email, password);
+          showAuthMessage("", "Account created. Signing you in…");
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+        }
+      } catch (error) {
+        const friendly = {
+          "auth/email-already-in-use": "This email already has an account. Please sign in.",
+          "auth/invalid-email": "Please enter a valid email address.",
+          "auth/weak-password": "Password must be at least 6 characters.",
+          "auth/user-not-found": "No account found for this email. Create an account first.",
+          "auth/wrong-password": "Incorrect password. Try again or reset your password.",
+          "auth/invalid-credential": "Email or password is incorrect."
+        };
+        showAuthMessage(friendly[error.code] || error.message);
+      } finally {
+        $("authBtn").disabled = false;
+      }
+    });
+
+    $("resetPassword").addEventListener("click", async () => {
+      const email = $("email").value.trim();
+      if (!email) {
+        showAuthMessage("Enter your email address first, then choose Forgot password.");
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showAuthMessage("", "Password reset email sent. Check your inbox.");
+      } catch (error) {
+        showAuthMessage(error.message);
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => auth.signOut());
+
+    auth.onAuthStateChanged(user => {
+      $("loginView").classList.toggle("hidden", !!user);
+      $("dashboardView").classList.toggle("hidden", !user);
+
+      if (rootRef && rootListener) rootRef.off("value", rootListener);
+      rootRef = null;
+      rootListener = null;
+
+      if (user) {
+        $("signedInAs").textContent = "Signed in as " + (user.email || "team member");
+        rootRef = db.ref("smart_farming");
+        rootListener = rootRef.on("value", snapshot => {
+          render(snapshot.val() || {});
+        }, error => {
+          $("alertText").textContent = "Database read error: " + error.message;
+        });
+      }
+    });
+  } catch (error) {
+    showAuthMessage("Firebase setup error: " + error.message);
+  }
+
+  updateAuthMode();
+</script>
+</body>
+</html>
